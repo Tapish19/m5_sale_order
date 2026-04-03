@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="group_edit_access_right_for_overdue" model="res.groups">
+            <field name="name">Bypass Overdue Invoices.</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+
+        <record id="edit_gross_profit_margin_group" model="res.groups">
+            <field name="name">Edit Gross Profit and Margin</field>
+            <field name="category_id" ref="base.module_category_sales_management"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <template id="mail_notification_light_inherit"
+              inherit_id="mail.mail_notification_light" priority="90">
+        <xpath expr="//td[@valign='middle']//span[contains(@style,'font-size: 10px')]" position="replace">
+            <!-- Heuristic: header shows “Quote - ####”, so detect that -->
+            <t t-set="rn" t-value="message and message.record_name or ''"/>
+            <t t-set="is_quote" t-value="'Quote' in rn or 'Quotation' in rn"/>
+            <span style="font-size: 10px;">
+                Your
+                <t t-esc="is_quote and 'Quotation' or (model_description or 'document')"/>
+            </span>
+        </xpath>
+    </template>
+
+
+    <!-- 1) Assignment body + button -->
+    <template id="message_user_assigned_inherit" inherit_id="mail.message_user_assigned">
+        <!-- Replace the main assignment text -->
+        <xpath expr="//span[contains(text(), 'You have been assigned')]" position="replace">
+            <span style="margin-top: 8px;">
+                <t t-if="object._name == 'sale.order'">
+                    You have been assigned to
+                    <t t-esc="object.display_name"/>.
+                </t>
+                <t t-else="">
+                    You have been assigned to the
+                    <t t-esc="model_description or 'document'"/>
+                    <t t-esc="object.display_name"/>.
+                </t>
+            </span>
+        </xpath>
+
+        <!-- Replace the button label -->
+        <xpath expr="//a[@t-att-href]" position="replace">
+            <a t-att-href="'/mail/view?model=%s&amp;res_id=%s' % (object._name, object.id)"
+               style="background-color:#875A7B; padding: 10px; text-decoration: none; color: #fff; border-radius: 5px;">
+                <t t-if="object._name == 'sale.order'">
+                    View
+                    <t t-esc="(object.state in ('draft','sent')) and 'Quotation' or 'Sales Order'"/>
+                </t>
+                <t t-else="">
+                    View
+                    <t t-esc="model_description or 'document'"/>
+                </t>
+            </a>
+        </xpath>
+    </template>
+
+
+</odoo>

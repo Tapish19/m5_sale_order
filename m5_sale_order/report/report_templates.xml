@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="morgan_so_external_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+        <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+            <div class="row">
+                <div class="col-4 mb5">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 100px;"
+                         alt="Logo"/>
+                </div>
+                <div class="col-3 px-0" name="company_address">
+                    <div>
+                        <span t-field="company.partner_id.street"/>
+                        <span t-field="company.partner_id.street2" t-if="company.partner_id.street2"/>
+                        <br t-if="company.partner_id.street2"/>
+                        <span t-field="company.partner_id.city"/>,
+                        <span t-field="company.partner_id.state_id.name"/>
+                        <span t-field="company.partner_id.zip"/>
+                        <br/>
+                        <span t-field="company.partner_id.phone"/>
+                    </div>
+                </div>
+                <div class="col-5" name="invoice_info" style="text-align: right; padding-right: 10px;">
+                    <ul class="list-unstyled" style="margin-bottom: 0;">
+                        <li style="font-size: 20px;">
+                            <t t-if="o.state == 'draft'">
+                                <strong>Quote Number:</strong>
+                                <span style="font-size: 20px;" t-field="o.name"/>
+                            </t>
+                            <t t-else="">
+                                <strong>Sale Order No.:</strong>
+                                <span style="font-size: 20px;" t-field="o.name"/>
+                            </t>
+                        </li>
+                        <li style="font-size: 20px;">
+
+                            <strong>PO Number:</strong>
+                            <span style="font-size: 20px;" t-field="o.vendor_po_no"/>
+
+                        </li>
+                        <!-- Additional list items can be added here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-call="web.address_layout"/>
+            <t t-raw="0"/>
+        </div>
+
+        <!--        <div t-attf-class="footer o_company_#{company.id}_layout" style="height: 50px;">-->
+        <!--          <table class="mb-0" style="width: 100%; bottom:100px;">-->
+        <!--            <tbody>-->
+        <!--              <tr>-->
+        <!--                <td colspan="10">-->
+        <!--                  <div style="border-top:1px solid #000; width:100%; padding:6px; margin-top:6px"></div>-->
+        <!--                </td>-->
+        <!--              </tr>-->
+        <!--              <tr style="text-align: center; padding: 5px;">-->
+        <!--                <td colspan="10">-->
+        <!--                  <span style="font-size: 15px;">-->
+        <!--                    <b>THANK YOU FOR YOUR BUSINESS.</b>-->
+        <!--                  </span>-->
+        <!--                  <br/>-->
+        <!--                  <span style="font-size: 15px;">-->
+        <!--                    <b>Visit us at SabreAlloys.com!</b>-->
+        <!--                  </span>-->
+        <!--                </td>-->
+        <!--              </tr>-->
+        <!--              <tr style="text-align: center; padding: 5px;">-->
+        <!--                <td colspan="10">-->
+        <!--                  <span style="font-size: 13px;">-->
+        <!--                    <b><t t-esc="company.email"/></b>-->
+        <!--                  </span>-->
+        <!--                </td>-->
+        <!--              </tr>-->
+        <!--            </tbody>-->
+        <!--          </table>-->
+        <!--          <span class="float-right text-nowrap" style="font-family: serif;">Technology By</span>-->
+        <!--            <br/>-->
+        <!--            <img src="/m5_sale_order/static/img/eoxs.png" style="height:130%;width:13%;" class="float-right img"-->
+        <!--                 alt="Logo"/>-->
+        <!--          &lt;!&ndash; <div style="position: absolute; right: 0; bottom: 0; text-align: right;">-->
+        <!--            <span style="font-family: serif;">Technology By</span>-->
+        <!--            <br/>-->
+        <!--            <img src="/m5_sale_order/static/img/eoxs.png" style="height:12%; width:5%;" class="img" alt="Logo"/>-->
+        <!--          </div> &ndash;&gt;-->
+        <!--        </div>-->
+        <div t-attf-class="footer o_company_#{company.id}_layout" style="height: 50px;">
+            <table class="mb-0" style="width: 100%; bottom: 10px;">
+                <tbody>
+                    <tr>
+                        <td colspan="10">
+                            <div style="height:40px;"></div>
+                            <div style="border-top:1px solid #000; width:100%; padding:6px; margin-top:6px"></div>
+                        </td>
+                    </tr>
+                    <tr style="text-align: center; padding: 5px;">
+                        <td colspan="10">
+                            <span style="font-size: 15px;">
+                                <b>THANK YOU FOR YOUR BUSINESS.</b>
+                            </span>
+                            <br/>
+                            <span style="font-size: 15px;">
+                                <b>Visit us at SabreAlloys.com!</b>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr style="text-align: center; padding: 5px;">
+                        <td colspan="10">
+                            <span style="font-size: 13px;">
+                                <b>
+                                    <t t-esc="company.email"/>
+                                </b>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="text-align: right; font-family: serif; padding-top: 5px;">
+                <span class="text-nowrap">Technology By</span>
+                <img src="/m5_sale_order/static/img/eoxs.png"
+                     style="height: auto; width: 8%; display: inline-block; vertical-align: middle;" alt="Logo"/>
+            </div>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,981 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- <data noupdate="0">
+        <record id="cron_compute_total_value_once_sale1" model="ir.cron">
+            <field name="name">Compute Total Value Once Sale 1</field>
+            <field name="model_id" ref="model_sale_order"/>
+            <field name="state">code</field>
+            <field name="code">model._compute_total_value_once_sale()</field>
+            <field name="active" eval="True"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">months</field>
+            <field name="numbercall">1</field> 
+        </record>
+    </data> -->
+
+    <!--  <record id="view_account_move_filter_12" model="ir.ui.view">
+             <field name="name">customer.statements.search.12</field>
+             <field name="model">account.move</field>
+             <field name="inherit_id" ref="account.view_account_move_filter"/>
+             <field name="arch" type="xml">
+                 <filter name="partner" position="replace">
+                     <separator/>
+
+                     <filter string="Customer" name="partner"/>
+
+                 </filter>
+             </field>
+         </record> -->
+
+    <record id="update_button_strings_cron" model="ir.cron">
+        <field name="name">Update Button Strings</field>
+        <field name="model_id" ref="model_button_string_updater"/>
+        <field name="state">code</field>
+        <field name="code">model.update_button_strings()</field>
+        <field name="active" eval="True"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <!-- inherit sale.view_quotation_tree_with_onboarding -->
+    <record id="view_sale_order_tree_inherited" model="ir.ui.view">
+        <field name="name">sale.order.tree</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding"/>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="incoterm" optional="hide"/>
+                <field name="ship_via" string="Ship VIA" optional="hide"/>
+                <field name="job_bid" string="Job/Bid" optional="hide"/>
+                <field name="origin1" string="Origin" optional="hide"/>
+                <field name="follow_up" optional="hide"/>
+                <field name="estimated_gp" widget="monetary" optional="hide"/>
+                <field name="vendor_po_no" string="Customer PO#" optional="hide"/>
+                <field name="estimated_margin" widget="percentage" optional="hide"/>
+                <field name="ship_date" optional="hide"/>
+                <field name="promise_date" optional="hide"/>
+                <field name="picking_policy" optional="hide"/>
+                <field name="pl" string="Gross Profit" widget="monetary" optional="hide"/>
+                <field name="pl_percentage" string='Margin' widget="percentage" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='create_date']" position="before">
+                <field name="so_date" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='create_date']" position="after">
+                <field name="date_order" optional="hide"/>
+            </xpath>
+            <!--use optional="hide" on date_order  using xpath-->
+            <xpath expr="//field[@name='create_date']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='commitment_date']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expected_date']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expected_date']" position="after">
+                <field name="invoice_date" readonly="1" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="processing_status" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--  inherit sale.view_order_tree -->
+    <record id="view_sale_order_tree_inherited2" model="ir.ui.view">
+        <field name="name">sale.order.tree</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="incoterm" optional="hide"/>
+                <field name="ship_via" string="Ship VIA" optional="hide"/>
+                <field name="job_bid" string="Job/Bid" optional="hide"/>
+                <field name="origin1" string="Origin" optional="hide"/>
+                <field name="estimated_gp" widget="monetary" optional="hide"/>
+                <field name="vendor_po_no" string="Customer PO#" optional="hide"/>
+                <field name="estimated_margin" widget="percentage" optional="hide"/>
+                <field name="ship_date" optional="hide"/>
+                <field name="promise_date" optional="hide"/>
+                <field name="picking_policy" optional="hide"/>
+                <field name="pl" string="Gross Profit" widget="monetary" optional="hide"/>
+                <field name="pl_percentage" string='Margin' widget="percentage" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="before">
+                <field name="so_date" optional="hide"/>
+                <field name="create_date" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <!--use optional="hide" on date_order  using xpath-->
+            <xpath expr="//field[@name='commitment_date']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expected_date']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_status']" position="after">
+                <field name="processing_status" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='expected_date']" position="after">
+                <field name="invoice_date" readonly="1" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Sale  Order View Inherited -->
+    <record id="view_sale_order_form_inherited" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority" eval="100"/>
+        <field name="arch" type="xml">
+            <!--            Added New button for Contract Review-->
+            <xpath expr="//header" position="inside">
+                <button name="open_contract_review" type="object" string="AI Review"/>
+            </xpath>
+            <!-- Smart Buttons -->
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="get_freight"
+                        icon="fa-car" attrs="{'invisible': [('state', 'not in',('done','sale','cancel'))]}">
+                    <field string="Freight/OUT" name="freight_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="get_release"
+                        icon="fa-car" attrs="{'invisible': [('state', 'not in',('done','sale','cancel'))]}">
+                    <field string="Release" name="release_count" widget="statinfo"/>
+                </button>
+                <!-- Add new button for blanking.processing.order  -->
+                <button class="oe_stat_button" type="object" name="get_blank"
+                        icon="fa-car" attrs="{'invisible': [('state', 'not in',('done','sale','cancel'))]}">
+                    <field string="Processing" name="blanking_count" widget="statinfo"/>
+                </button>
+
+            </div>
+            <!-- using xpath add domain in partner_id field that is show only companies not inviduals -->
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="domain">[('is_company','=',True)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="has_mismatched_lines" invisible="1"/>
+            </xpath>
+            <!-- Custom button for mismatch quantity, visible when mismatches exist and original conditions met -->
+            <xpath expr="//button[@name='%(sale.action_view_sale_advance_payment_inv)d']" position="attributes">
+                <!-- If there's a mismatch, show the custom action -->
+                <attribute name="name">%(m5_sale_order.action_view_custom_invoice_wizard)d</attribute>
+                <attribute name="attrs">{ 'invisible': ['|',('has_mismatched_lines',
+                    '=', False),('invoice_status', '!=', 'to invoice')]}
+                </attribute>
+            </xpath>
+
+            <!-- Original Odoo button, visible only when no mismatch and original conditions met -->
+            <xpath expr="//button[@name='%(sale.action_view_sale_advance_payment_inv)d']" position="replace">
+                <button name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
+                        type="action" class="btn-primary"
+                        attrs="{'invisible': ['|',('has_mismatched_lines', '=', True),('invoice_status', '!=', 'to invoice')]}"/>
+                <button name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
+                        type="action" context="{'default_advance_payment_method': 'percentage'}"
+                        attrs="{'invisible': ['|','|',('has_mismatched_lines', '=', True),('invoice_status', '!=', 'no'), ('state', '!=', 'sale')]}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="incoterm"/>
+                <field name="ship_via" string="Ship VIA"/>
+                <field name="job_bid" string="Job/Bid" required="1"/>
+                <field name="origin1" string="Origin" required="1"/>
+                <field name="follow_up" attrs="{'invisible': [('state', 'not in', ('draft','sent'))]}"/>
+                <field name="estimated_gp" widget="monetary"/>
+                <field name="estimated_margin" widget="percentage"/>
+                <field name="invoice_date" readonly="1" invisible="1"/>
+                <!--                <field name="so_date"/>-->
+                <field name="processing_status" invisible="1"/>
+                <field name="was_cancelled" invisible="1"/>
+            </xpath>
+            <!-- Hide pricelist_id of form view -->
+            <xpath expr="//field[@name='pricelist_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Hide page with name 'optional_products' -->
+            <xpath expr="//page[@name='optional_products']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_term_id']" position="attributes">
+                <attribute name="required">1</attribute>
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <!-- add vendor_po_no after payment_term_id -->
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="vendor_po_no" string="Customer PO#"/>
+            </xpath>
+            <!--   <xpath expr="//group[@name='sale_shipping']" position="inside">
+                  <field name="ship_via" string="Ship VIA"/>
+              </xpath> -->
+            <!-- hide label tab of commitment_date  from sale_shipping name group -->
+            <xpath expr="//group[@name='sale_shipping']//label[@for='commitment_date']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Move field commitment_date after date_order fields-->
+            <xpath expr="//field[@name='date_order']" position="after">
+                <xpath expr="//field[@name='commitment_date']" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='commitment_date']" position="before">
+                <field name="so_date"/>
+            </xpath>
+            <xpath expr="//field[@name='commitment_date']" position="after">
+                <field name="ship_date"/>
+            </xpath>
+            <xpath expr="//field[@name='ship_date']" position="after">
+                <field name="promise_date"/>
+            </xpath>
+            <xpath expr="//field[@name='vendor_po_no']" position="before">
+                <xpath expr="//field[@name='picking_policy']" position="move"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree" position="attributes">
+                <attribute name="editable"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom_qty']"
+                   position="attributes">
+                <attribute name="string">Quantity</attribute>
+            </xpath>
+            <!--     <xpath expr="//field[@name='order_line']" position="attributes">
+                    <attribute name="context">{'default_order_id': active_id}</attribute>
+                </xpath> -->
+            <xpath expr="//field[@name='order_line']/tree/control/create[@name='add_section_control']"
+                   position="attributes">
+                <attribute name="string">Add a Header</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="pl" string="Gross Profit" widget="monetary"/>
+                <field name="pl_percentage" string='Margin' widget="percentage"/>
+                <field name="bypass_invoice_warning" groups='m5_sale_order.group_edit_access_right_for_overdue'/>
+            </xpath>
+            <!--            <xpath expr="//form/sheet/notebook/page/field[@name='order_line']" position="attributes">-->
+            <!--                <attribute name="attrs">{'readonly': [('state', 'in', ('sale','done','cancel'))]}</attribute>-->
+            <!--            </xpath>-->
+            <xpath expr="//form/sheet/notebook/page/field[@name='order_line']/form"
+                   position="replace">
+                <form>
+                    <field name="display_type" invisible="1"/>
+                    <field name="product_uom_category_id" invisible="1"/>
+                    <field name="gauge_product_template_id" invisible="1"/>
+                    <field name="hide_angle_type_product" invisible="1"/>
+                    <field name="hide_bar_type_product" invisible="1"/>
+                    <field name="hide_flat_square_bar_type_product" invisible="1"/>
+                    <field name="hide_square_type_product" invisible="1"/>
+                    <field name="hide_rectangular_tube_type_product" invisible="1"/>
+                    <field name="hide_sheet_type_product" invisible="1"/>
+                    <field name="hide_bar_grating_type_product" invisible="1"/>
+                    <notebook>
+                        <page string="Product" name="new_product">
+                            <group>
+                                <group attrs="{'invisible': [('display_type', '!=', False)]}">
+                                    <field name="product_updatable" invisible="1"/>
+                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="custom_sequence" string="Line" required="1" readonly="1"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="product_id" string="Select Product"
+                                           domain="[('sale_ok', '=', True), '|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]"
+                                           context="{'partner_id':parent.partner_id, 'quantity':product_uom_qty, 'pricelist':parent.pricelist_id, 'uom':product_uom, 'company_id': parent.company_id}"
+                                           attrs="{'readonly': [('product_updatable', '=', False)],
+                                           'required': [('display_type', '=', False)]}"
+                                           force_save="1"
+                                           widget="many2one_barcode"
+                                    />
+                                    <field name="order_id" invisible="1"/>
+                                    <label for="default_code" string="Item Code"/>
+                                    <div class="o_row" name="default_code">
+                                        <field name="default_code"/>
+                                        <button name="open_lot_seiral_details" type="object"
+                                                class="btn btn-primary fa fa-external-link-square"
+                                                attrs="{'invisible': [('default_code', '=', False)]}"/>
+
+                                        <!--                            harneet             -->
+                                        <button
+                                                name="action_view_virtual_tags"
+                                                type="object"
+                                                icon="fa-filter"
+                                                class="oe_highlight"
+                                                attrs="{'invisible': [('default_code', '=', False)]}"
+                                        />
+                                        <!--                                        harneet-->
+                                    </div>
+                                    <field name="customer_part_number"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible':[('product_type_default', '=', 'misc')]}"/>
+                                    <field name="related_product_type" string="Related Product Type" invisible="1"/>
+                                    <field name="product_type_default" readonly="1" invisible="1"/>
+                                    <field name="long_length_foot" string="Length(foot)"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|',('related_product_type','=','service'),('product_type_default', '!=', 'long')]}"/>
+                                    <field name="long_length" string="Length(inch)"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|',('related_product_type','=','service'),('product_type_default', '!=', 'long')]}"/>
+
+                                    <field name="cut_type"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible':['|',('related_product_type','=','service'),('product_type_default', '!=', 'short')]}"/>
+
+                                    <!--                                    <label for="cut_length" string="W &amp; L(inch)"-->
+                                    <!--                                           attrs="{'invisible': ['|','|',('related_product_type','=','service'),('cut_type', 'not in', ('rectangle','dwg_rectangle','coil_rectangle')),('product_type_default', '!=', 'short')]}"/>-->
+                                    <!--                                    <div class="o_row"-->
+                                    <!--                                         attrs="{'invisible': ['|','|',('related_product_type','=','service'),('cut_type', 'not in', ('rectangle','dwg_rectangle','coil_rectangle')),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}">-->
+                                    <!--                                        <field name="cut_width"-->
+                                    <!--                                               attrs="{'invisible': ['|','|',('related_product_type','=','service'),('cut_type', 'not in', ('rectangle','dwg_rectangle','coil_rectangle')),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>-->
+                                    <!--                                        <field name="cut_length"-->
+                                    <!--                                               attrs="{'invisible': ['|','|',('related_product_type','=','service'),('cut_type', 'not in', ('rectangle','dwg_rectangle')),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>-->
+                                    <!--                                    </div>-->
+
+                                    <!-- Rectangle & DWG -->
+                                    <label for="cut_length" string="W &amp; L (inch)"
+                                           attrs="{'invisible': ['|','|',
+           ('related_product_type','=','service'),
+           ('cut_type','not in',['rectangle','dwg_rectangle']),
+           ('product_type_default','!=','short')]}"/>
+
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|','|',
+           ('related_product_type','=','service'),
+           ('cut_type','not in',['rectangle','dwg_rectangle']),
+           ('product_type_default','!=','short')],
+             'readonly': [('state','in',['sale','done','cancel'])]}">
+
+                                        <field name="cut_width"
+                                               attrs="{'invisible': ['|','|',
+               ('related_product_type','=','service'),
+               ('cut_type','not in',['rectangle','dwg_rectangle']),
+               ('product_type_default','!=','short')],
+                 'readonly': [('state','in',['sale','done','cancel'])]}"/>
+
+                                        <field name="cut_length"
+                                               attrs="{'invisible': ['|','|',
+               ('related_product_type','=','service'),
+               ('cut_type','not in',['rectangle','dwg_rectangle']),
+               ('product_type_default','!=','short')],
+                 'readonly': [('state','in',['sale','done','cancel'])]}"/>
+                                    </div>
+
+
+                                    <!-- Coil -->
+                                    <label for="cut_width" string="W (inch)"
+                                           attrs="{'invisible': ['|','|',
+           ('related_product_type','=','service'),
+           ('cut_type','!=','coil_rectangle'),
+           ('product_type_default','!=','short')]}"/>
+
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|','|',
+           ('related_product_type','=','service'),
+           ('cut_type','!=','coil_rectangle'),
+           ('product_type_default','!=','short')],
+             'readonly': [('state','in',['sale','done','cancel'])]}">
+
+                                        <field name="cut_width"
+                                               attrs="{'invisible': ['|','|',
+               ('related_product_type','=','service'),
+               ('cut_type','!=','coil_rectangle'),
+               ('product_type_default','!=','short')],
+                 'readonly': [('state','in',['sale','done','cancel'])]}"/>
+                                    </div>
+                                    <field name="cut_diameter" string="Diameter(inch)"
+                                           attrs="{'invisible': ['|',('cut_type', '!=', 'circle'),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <label for="cut_outer_diameter" string="OD &amp; ID(Inches)"
+                                           attrs="{'invisible': ['|',('cut_type', '!=', 'ring'),('product_type_default', '!=', 'short')]}"/>
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|',('cut_type', '!=', 'ring'),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}">
+                                        <field name="cut_outer_diameter"
+                                               attrs="{'invisible': ['|',('cut_type', '!=', 'ring'),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="cut_inner_diameter"
+                                               attrs="{'invisible': ['|',('cut_type', '!=', 'ring'),('product_type_default', '!=', 'short')],'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    </div>
+
+                                    <separator/>
+                                    <field name="is_coil_product" invisible="1"/>
+                                    <field name="id_measurement"
+                                           attrs="{'invisible': [('is_coil_product', '=', False)]}" invisible="1"/>
+                                    <field name="max_weight" attrs="{'invisible': [('is_coil_product', '=', False)]}"
+                                           invisible="1"/>
+                                    <separator/>
+                                    <field name="gauge_id" invisible="1"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True)]}"
+                                           domain="[('gauge_template_id', '=', gauge_product_template_id)]"/>
+                                    <field name="gauge_median" invisible="1" string="Thickness(in)"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <label for="thickness_min" invisible="1" string="Thickness(Min/Max)"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_bar_grating_type_product', '=', True)]}"/>
+                                    <div class="o_row" invisible="1"
+                                         attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_bar_grating_type_product', '=', True)]}">
+                                        <field name="thickness_min"/>
+                                        <field name="thickness_max"/>
+                                    </div>
+                                    <field name="length_min_hide" invisible="1"/>
+                                    <label for="width_min" invisible="1" string="Width(in)"
+                                           attrs="{'invisible': ['|','|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True)]}"/>
+                                    <div class="o_row" invisible="1"
+                                         attrs="{'invisible': ['|','|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True)]}">
+                                        <field name="width_min"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="width_max"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    </div>
+
+                                    <label for="dimension_1" invisible="1" string="Dimension"
+                                           attrs="{'invisible': ['|',('hide_angle_type_product', '!=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True),('hide_bar_grating_type_product', '!=', True)]}"/>
+                                    <div class="o_row" invisible="1"
+                                         attrs="{'invisible': ['|',('hide_angle_type_product', '!=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True),('hide_bar_grating_type_product', '!=', True)]}">
+                                        <field name="dimension_1"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="dimension_2"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible':['|','|',('hide_square_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True)]}"/>
+                                    </div>
+
+                                    <!-- Added fields Length 3 -->
+                                    <label for="length_3_min" invisible="1" string="Length 3"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+                                    <div class="o_row" invisible="1"
+                                         attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}">
+                                        <field name="length_3_min"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                               placeholder="Value in Foot"/>
+                                        <b>(ft)</b>
+                                        <field name="length_3_max"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                               placeholder="Value in Inches"/>
+                                        <b>(in)</b>
+                                    </div>
+
+                                    <label for="length_min" invisible="1" string="Length(in)"
+                                           attrs="{'invisible': [('length_min_hide', '=', True)]}"/>
+                                    <div class="o_row" invisible="1"
+                                         attrs="{'invisible': [('length_min_hide', '=', True)]}">
+                                        <field name="length_min" force_save="1"
+                                               attrs="{'readonly': ['|','|','|','|','|',('parent.state', 'in', ('sale', 'done', 'cancel')),('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True)]}"/>
+                                        <field name="length_max"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': ['|', '|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True)]}"/>
+                                    </div>
+
+
+                                    <field name="number_of_coil"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="number_of_coil_delivered" invisible="1"/>
+                                    <field name="number_of_coil_invoiced" invisible="1"/>
+                                    <field name="weight_per_sqft" force_save="1" readonly="1"
+                                           attrs="{'invisible': ['|','|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('product_type_default', '=', 'misc'),('cut_type','=','coil_rectangle')]}"/>
+                                    <field name="sq_ft_piece" invisible="1" force_save="1" readonly="1"
+                                           attrs="{'invisible': ['|','|','|','|','|',('length_min_hide', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_angle_type_product', '=', True)]}"/>
+                                    <!-- Added field weight_per_ft for angle -->
+                                    <field name="weight_per_ft" force_save="1" readonly="1"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+                                    <field name="weight_per_sheet" force_save="1"
+                                           attrs="{'invisible': ['|',('length_min_hide', '=', True),('product_type_default', '=', 'misc')]}"/>
+                                    <field name="weight_calculated" string="Shipping Weight" force_save="1"
+                                           attrs="{'invisible': ['|',('length_min_hide', '=', True),('product_type_default', '=', 'misc')]}"/>
+                                    <!-- add new billing_weight and invisible for long product -->
+                                    <field name="billing_weight" force_save="1"
+                                           attrs="{'invisible': [('product_type_default', '!=', 'short')]}"/>
+                                    <field name="misc_billing_weight" force_save="1"
+                                           attrs="{'invisible': [('product_type_default', '!=', 'misc')],'readonly': [('parent.state', 'in', ('sale', 'done'))]}"/>
+                                    <!-- Added field total_footage for angle -->
+                                    <field name="total_inches" force_save="1"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+                                    <field name="total_footage" force_save="1"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+
+                                    <separator/>
+                                    <separator/>
+
+
+                                    <label for="product_uom_qty" string="Quantity"/>
+                                    <div class="o_row" name="ordered_qty">
+                                        <field
+                                                context="{'partner_id':parent.partner_id, 'quantity':product_uom_qty, 'pricelist':parent.pricelist_id, 'uom':product_uom, 'uom_qty_change':True, 'company_id': parent.company_id}"
+                                                name="product_uom_qty" attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field
+                                                name="product_uom"
+                                                force_save="1"
+                                                groups="uom.group_uom"
+                                                class="oe_no_button"
+                                                attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))],
+                                                        'required': [('display_type', '=', False)],
+                                                    }"
+                                        />
+                                        <field name="foot_to_pound" invisible="1"/>
+                                    </div>
+                                    <label for="qty_invoiced" string="Invoiced"
+                                           attrs="{'invisible': [('parent.state', 'not in', ['sale', 'done'])]}"
+                                           invisible="1"/>
+                                    <div name="invoiced_qty"
+                                         attrs="{'invisible': [('parent.state', 'not in', ['sale', 'done'])]}"
+                                         invisible="1">
+                                        <field name="qty_invoiced"
+                                               attrs="{'invisible': [('parent.state', 'not in', ['sale', 'done'])]}"
+                                               invisible="1"/>
+                                    </div>
+
+                                    <label for="price_unit" string="Unit Price"/>
+                                    <div class="o_row">
+                                        <field name="price_unit" attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field
+                                                name="price_uom"
+                                                force_save="1"
+                                                groups="uom.group_uom"
+                                                class="oe_no_button"
+                                                attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))],
+                                                        'required': [('display_type', '=', False)],
+                                                    }"
+                                        />
+                                    </div>
+                                    <field name="tax_id" widget="many2many_tags" options="{'no_create': True}"
+                                           context="{'search_view_ref': 'account.account_tax_view_search'}"
+                                           domain="[('type_tax_use','=','sale'),('company_id','=',parent.company_id)]"
+                                           attrs="{'readonly': [('qty_invoiced', '&gt;', 0)]}" invisible="1"/>
+                                    <separator/>
+                                    <separator/>
+                                    <field name="price_subtotal" string="Sub Total"
+                                           attrs="{'readonly': [('parent.state', 'in', ('draft','sent','sale', 'done', 'cancel'))]}"/>
+                                    <field name="new_price_subtotal" force_save="1" invisible="1"/>
+                                    <field name="price_per_piece" force_save="1"/>
+                                    <field name="price_per_ft" force_save="1"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+                                    <field name="price_per_lb" force_save="1"
+                                           attrs="{'invisible': [('hide_angle_type_product', '!=', True),('hide_bar_type_product', '!=', True),('hide_square_type_product', '!=', True),('hide_rectangular_tube_type_product', '!=', True),('hide_flat_square_bar_type_product', '!=', True)]}"/>
+                                </group>
+                                <group attrs="{'invisible': [('display_type', '!=', False)]}">
+                                    <field name="name" string="Description" readonly="1"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="additional_description"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="cutting_method"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'required': [('display_type', '=', False)],'invisible':[('product_type_default', '=', 'misc')]}"/>
+                                    <label for="calculate_weight" string="Calculate Weight"
+                                           attrs="{'invisible': ['|','|',('product_id', '=', False),('product_type_default', '=', 'misc')]}"/>
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|','|',('product_id', '=', False),('product_type_default', '=', 'misc')]}">
+                                        <field name="calculate_weight" placeholder="Weight" attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="calculate_no_of_piece" placeholder="No of Pieces" attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    </div>
+                                    <field name="coating_weight_id"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                           invisible="1"/>
+                                    <field name="grade_id"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                           invisible="1"/>
+                                    <field name="finish"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                           invisible="1"/>
+                                    <label for="id_min" string="Min/Max ID"
+                                           attrs="{'invisible': ['|','|','|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_sheet_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True),('product_type_default', '=', 'misc')]}"/>
+
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|','|','|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_sheet_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True),('product_type_default', '=', 'misc')]}">
+                                        <field name="id_min"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="id_max"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    </div>
+                                    <label for="od_min" string="Min/Max OD"
+                                           attrs="{'invisible': ['|','|','|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_sheet_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True),('product_type_default', '=', 'misc')]}"/>
+                                    <div class="o_row"
+                                         attrs="{'invisible': ['|','|','|','|','|','|','|',('hide_angle_type_product', '=', True),('hide_sheet_type_product', '=', True),('hide_bar_type_product', '=', True),('hide_square_type_product', '=', True),('hide_rectangular_tube_type_product', '=', True),('hide_flat_square_bar_type_product', '=', True),('hide_bar_grating_type_product', '=', True),('product_type_default', '=', 'misc')]}">
+                                        <field name="od_min"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                        <field name="od_max"
+                                               attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    </div>
+                                    <field name="oil_dry_id"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                           invisible="1"/>
+                                    <field name="nct_ct_id"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"
+                                           invisible="1"/>
+                                    <field name="piw"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))],'invisible': [('length_min_hide', '!=', True)]}"/>
+                                    <field name="c" invisible="1"
+                                           attrs="{'readonly':[('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="mn" invisible="1"
+                                           attrs="{'readonly':[('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="p" invisible="1"
+                                           attrs="{'readonly':[('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="ni" invisible="1"
+                                           attrs="{'readonly':[('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="al" invisible="1"
+                                           attrs="{'readonly':[('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+
+                                    <field name="product_template_id"
+                                           string="Create New Product"
+                                           attrs="{
+                                                  'readonly': [('product_updatable', '=', False)],
+                                                  'required': [('display_type', '=', False)],
+                                              }"
+                                           options="{'no_open': True}"
+                                           context="{
+                                                  'partner_id': parent.partner_id,
+                                                  'quantity': product_uom_qty,
+                                                  'pricelist': parent.pricelist_id,
+                                                  'uom':product_uom,
+                                                  'company_id': parent.company_id,
+                                                  'default_list_price': price_unit,
+                                                  'default_description_sale': name
+                                              }"
+                                           domain="[('sale_ok', '=', True), '|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]"
+                                           widget="product_configurator"/>
+                                    <field name="cogs" readonly="1"
+                                           attrs="{'invisible':[('product_type_default', '=', 'misc')]}"/>
+                                    <field name="comment"
+                                           attrs="{'readonly': [('parent.state', 'in', ('sale', 'done', 'cancel'))]}"/>
+
+                                    <field name="route_id" groups="stock.group_adv_location"
+                                           options="{'no_create': True}" attrs="{
+                                                        'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                    <field name="vendor_id"
+                                           attrs="{'invisible': [('route_id', '=', False)], 'required': [('route_id', '!=', False)], 'readonly': [('state', 'in', ('sale', 'done', 'cancel'))]}"/>
+                                </group>
+                            </group>
+                            <label for="name" string="Section Name (eg. Products, Services)"
+                                   attrs="{'invisible': [('display_type', '!=', 'line_section')]}"/>
+                            <label for="name" string="Note"
+                                   attrs="{'invisible': [('display_type', '!=', 'line_note')]}"/>
+                            <field name="name" nolabel="1" attrs="{'invisible': [('display_type', '=', False)]}"/>
+                            <field name="state" invisible="1"/>
+                        </page>
+                    </notebook>
+                </form>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_template_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="after">
+                <field name="price_uom" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_template_id']" position="before">
+                <field name="custom_sequence" string="Line" optional="show" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='name']" position="after">
+                <field name="cutting_method" optional="hide"/>
+                <field name="default_code" readonly="1" optional="show"/>
+                <field name="customer_part_number" optional="hide"/>
+                <field name="cogs" readonly="1" optional="hide"/>
+                <field name="gauge_id" optional="hide"/>
+                <field name="gauge_median" optional="hide"/>
+                <field name="weight_calculated" string="Shipping Weight" optional="hide"/>
+                <field name="billing_weight" optional="hide"/>
+                <field name="cut_type" string="Type" optional="hide"/>
+                <field name="cut_length" string="Length" optional="hide"/>
+                <field name="cut_width" string="Width" optional="hide"/>
+                <field name="cut_diameter" string="Dia" optional="hide"/>
+                <field name="cut_inner_diameter" string="ID" optional="hide"/>
+                <field name="cut_outer_diameter" string="OD" optional="hide"/>
+                <field name="thickness_min" optional="hide"/>
+                <field name="thickness_max" optional="hide"/>
+                <field name="width_min" optional="hide"/>
+                <field name="width_max" optional="hide"/>
+                <field name="dimension_1" optional="hide"/>
+                <field name="dimension_2" optional="hide"/>
+                <field name="length_3_min" optional="hide"/>
+                <field name="length_3_max" optional="hide"/>
+                <field name="length_min" optional="hide"/>
+                <field name="length_max" optional="hide"/>
+                <field name="number_of_coil" optional="hide"/>
+                <field name="number_of_coil_delivered" optional="hide"/>
+                <field name="number_of_coil_invoiced" optional="hide"/>
+                <field name="weight_per_sqft" readonly="1" optional="hide"/>
+                <field name="weight_per_sheet" optional="hide"/>
+                <field name="total_footage" optional="hide"/>
+                <field name="price_per_ft" optional="hide"/>
+                <field name="price_per_lb" optional="hide"/>
+                <field name="price_per_piece" optional="hide"/>
+                <field name="coating_weight_id" optional="hide" invisible="1"/>
+                <field name="grade_id" optional="hide" invisible="1"/>
+                <field name="finish" optional="hide" invisible="1"/>
+                <field name="id_min" optional="hide"/>
+                <field name="id_max" optional="hide"/>
+                <field name="od_min" optional="hide"/>
+                <field name="od_max" optional="hide"/>
+                <field name="oil_dry_id" optional="hide" invisible="1"/>
+                <field name="nct_ct_id" optional="hide" invisible="1"/>
+                <field name="piw" optional="hide"/>
+                <field name="comment" optional="hide"/>
+            </xpath>
+            <!-- add new field gross_profit_margin after price_subtotal using xpath-->
+            <xpath expr="//field[@name='order_line']/tree/field[@name='price_subtotal']" position="after">
+                <field name="gross_profit_margin" optional="hide"/>
+            </xpath>
+            <xpath expr="//notebook/page[@name='customer_signature']" position="after">
+                <page string="Delivery Line" name="delivery_lines" invisible="1">
+                    <field
+                            name="sale_delivery_line_ids"
+                            widget="section_and_note_one2many"
+                            save_force="1"
+                            mode="tree,kanban"
+                    >
+                        <tree string="Delivery Line" editable="bottom">
+                            <field name="lot_id" options="{'no_create': True}"/>
+                            <field name="product_id" optional="show"/>
+                            <field name="product_qty" optional="show"/>
+                            <field name="product_uom_id" optional="show"/>
+                            <field name="weight" optional="hide"/>
+                            <field name="width_in" optional="show"/>
+                            <field name="thickness_in" optional="show"/>
+                            <field name="length_in" optional="show"/>
+                            <field name="gauge_id" optional="show"/>
+                            <field name="number_of_pcs" optional="show"/>
+                            <field name="grade_id" optional="show" invisible="1"/>
+                            <field name="oil_dry_id" optional="hide"/>
+                            <field name="nct_ct_id" optional="hide"/>
+                            <field name="piw" optional="hide"/>
+
+                            <field name="freight_number" optional="hide"/>
+                            <field name="release_number" optional="hide"/>
+                            <field name="delivery_number" optional="hide"/>
+                            <field name="lot_2_id" optional="hide"/>
+                            <field name="lot_3_id" optional="hide"/>
+                            <field name="heat" optional="hide"/>
+                            <field name="coating_weight_id" optional="hide" invisible="1"/>
+                            <field name="id_in" optional="hide"/>
+                            <field name="od_in" optional="hide"/>
+                            <field name="beaded" optional="hide"/>
+                            <field name="aw" optional="hide"/>
+                            <field name="sale_delivery_line_id" invisible="1"/>
+                        </tree>
+                        <kanban class="o_kanban_mobile">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <templates>
+                                <t t-name="kanban-box">
+                                    <div t-attf-class="oe_kanban_card oe_kanban_global_click {{ record.display_type.raw_value ? 'o_is_' + record.display_type.raw_value : '' }}">
+                                        <t t-if="!record.display_type.raw_value">
+                                            <div class="row">
+                                                <div class="col-8">
+                                                    <strong>
+                                                        <span>
+                                                            <t t-esc="record.product_id.value"/>
+                                                        </span>
+                                                    </strong>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- inherit 'sale_order_view_search_inherit_sale' search view  and vendor_po_no field as search field  -->
+    <record id="sale_order_view_search_get_inherited" model="ir.ui.view">
+        <field name="name">sale.order.view.search.inherit.sale</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="vendor_po_no" string="Customer PO#"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Inherit the existing sale order pivot view -->
+    <record id="view_order_pivot_inherit_custom" model="ir.ui.view">
+        <field name="name">sale.order.pivot.inherit.custom</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sale_order_pivot"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_order']" position="after">
+                <!-- Adding the custom fields to the pivot view -->
+                <field name="invoice_date" type="row"/>
+                <field name="pl" type="measure"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_form_inherit_sale_stock_smart" model="ir.ui.view">
+        <field name="name">sale.order.form.sale.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='delivery_count']" position="attributes">
+                <attribute name="string">Packing list</attribute>
+            </xpath>
+        </field>
+    </record>
+    <!-- inherit sale order line list view -->
+    <record id="view_order_line_tree_inherit_for_custom_list" model="ir.ui.view">
+        <field name="name">sale.order.line.custom.list</field>
+        <field name="inherit_id" ref="sale.view_order_line_tree"/>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <!--            put name in 3 dot -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <!--            Added Display name in list view-->
+            <xpath expr="//field[@name='order_id']" position="before">
+                <field name="display_name"/>
+            </xpath>
+            <xpath expr="//field[@name='order_id']" position="before">
+                <xpath expr="//field[@name='name']" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='order_id']" position="attributes">
+                <attribute name="string">SO# / Quote#</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_partner_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='salesman_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_uom_qty']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='qty_delivered']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='qty_invoiced']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='qty_to_invoice']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_uom']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_subtotal']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <!-- add new field state after order_id -->
+            <xpath expr="//field[@name='order_id']" position="after">
+                <field name="state" string="SO stage"/>
+                <field name="delivery_status" string="Delivery status stage"/>
+                <field name="invoice_status" string="Invoice status stage"/>
+                <field name="billing_weight" string="Billing Weight" optional="hide"/>
+
+            </xpath>
+
+            <!--            Add comment field after price_subtotal-->
+            <xpath expr="//field[@name='price_subtotal']" position="after">
+                <field name="cut_type" string="Shape" optional="hide"/>
+                <field name="cut_width" string="Width" optional="hide"/>
+                <field name="cut_length" string="Length" optional="hide"/>
+                <field name="cut_outer_diameter" string="OD" optional="hide"/>
+                <field name="cut_inner_diameter" string="ID" optional="hide"/>
+                <field name="grade_id" string="Grade" optional="hide"/>
+                <field name="finish" string="Finish" optional="hide"/>
+                <field name="comment" string="Comment" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- inherit sale order for stock -->
+    <record id="view_order_line_tree_inherit_sale_stock_inherited" model="ir.ui.view">
+        <field name="name">sale.order.line.tree.sale.stock.inherited</field>
+        <field name="inherit_id" ref="sale_stock.view_order_line_tree_inherit_sale_stock"/>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='route_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_picking_form_inherited" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherited</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_type']" position="after">
+                <!-- Add the total_value field after the move_type field -->
+                <field name="total_value" widget="monetary" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- [Harneet] inherit the sale order line search view -->
+    <record id="view_sale_order_line_filter_inherit_confirmed" model="ir.ui.view">
+        <field name="name">sale.order.line.filter.confirmed</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_sales_order_line_filter"/>
+        <field name="arch" type="xml">
+            <!-- locate the “My Sales Order Lines” filter and insert after it -->
+            <xpath expr="//filter[@name='my_sales_order_lines']" position="after">
+                <filter
+                        name="confirmed_order_lines"
+                        string="Confirmed Order Lines"
+                        domain="[('order_id.state','=','sale')]"
+                />
+                <!--                 filter by default_code-->
+                <filter
+                        name="filter_by_default_code"
+                        string="Item Code"
+                        domain="[('default_code','!=',False)]"
+                />
+                <!--                filter by cut_type-->
+                <filter
+                        name="filter_by_cut_type"
+                        string="Shape"
+                        domain="[('cut_type','!=',0.00)]"
+                />
+                <!--                 filter by cut_width-->
+                <filter
+                        name="filter_by_cut_width"
+                        string="Width"
+                        domain="[('cut_width','!=',0.00)]"
+                />
+
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Define the action for sale order line -->
+    <record id="action_sale_order_lines" model="ir.actions.act_window">
+        <field name="name">Sale Order Lines</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">tree,form,pivot</field>
+        <!--    harneet kaur -->
+        <field name="context" eval="{'search_default_confirmed_order_lines': 1}"/>
+    </record>
+
+
+    <!-- Define the menu item for sale order line -->
+    <menuitem id="menu_sale_order_lines"
+              name="Sale Order Lines"
+              action="action_sale_order_lines"
+              parent="sale.sale_order_menu"
+              sequence="3"/>
+
+    <!-- inherit sale.sale_order_view_search_inherit_quotation  search view and add so_date in group by -->
+    <record id="sale_order_view_search_inherit_quotation" model="ir.ui.view">
+        <field name="name">sale.order.view.search.inherit.quotation</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_view_search_inherit_quotation"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_create_date']" position="after">
+                <filter string="SO Date" name="so_date" domain="[]" context="{'group_by':'so_date'}"/>
+                <filter string="Follow Up" name="follow_up" domain="[]" context="{'group_by':'follow_up'}"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- inherit sale.sale_order_view_search_inherit_sale search view and add so_date in group by -->
+    <record id="view_search_inherited_sale_order" model="ir.ui.view">
+        <field name="name">search.inherit.sale.order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_view_search_inherit_sale"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='order_date']" position="after">
+                <filter string="SO Date" name="so_date" domain="[]" context="{'group_by':'so_date'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

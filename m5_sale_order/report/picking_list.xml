@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <template id="report_packing_list_header">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+                <div class="row">
+                    <div style="text-align: left; width:300px;   border:2px solid; border-right:none;">
+                        <table width="100%">
+                            <tr>
+                                <td colspan="4"
+                                    style="width:100%; text-align: center; padding-bottom: 12px;"> <!-- Allocate 100% width of the table to this cell -->
+                                    <!--                                    harneet kaur-->
+                                    <img
+                                            t-if="company.logo"
+                                            t-att-src="image_data_uri(company.logo)"
+                                            style="max-height: 100px;"
+                                            alt="Logo"
+                                    />
+                                    <!-- Removed width: 100% from image and added max-width:100% to ensure it doesn't stretch beyond its natural resolution -->
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan='4' style="width: 150px; background-color: #D3D3D3;">
+                                    <strong>Ship To:</strong>
+
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan='4' style="width: 150px;">
+
+                                    <div t-field="o.sale_id.partner_shipping_id"
+                                         t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+
+                    <div style="text-align: left; width:300px;  border:2px solid; border-right:none;">
+                        <table width="100%">
+
+                            <tr>
+                                <td style="width: 150px; background-color: #D3D3D3;">
+                                    <strong>PURCHASE ORDER #:</strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 150px;">
+                                    <span t-field="o.sale_id.vendor_po_no"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>SALES REP:</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span t-field="o.sale_id.user_id.name"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan='4' style="width: 150px; background-color: #D3D3D3;">
+                                    <strong>Sold To:</strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 150px; padding-top: 10px;">
+
+                                    <div t-field="o.sale_id.partner_id"
+                                         t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'/>
+                                </td>
+                            </tr>
+
+                        </table>
+
+
+                    </div>
+
+
+                    <div style="text-align: left; border:2px solid; border-right:none; width:300px;">
+                        <table width="100%">
+
+
+                            <tr>
+                                <td style="width: 150px; background-color: #D3D3D3;">
+
+                                    <strong>SALES ORDER #:</strong>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <span t-field="o.sale_id.name"/>
+                                </td>
+
+                            </tr>
+                            <tr>
+
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>ORDER DATE:</strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <span t-field="o.sale_id.date_order" t-options='{"format": "MM/dd/yyyy"}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>BUYER:</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span t-field="o.partner_id.name"/>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>TERMS</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span t-field="o.sale_id.payment_term_id.name"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+
+                    <div style="text-align: left; border:2px solid; width:250px;">
+                        <table width="100%">
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>SHIP DATE:</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <t t-if="o.sale_id.ship_date">
+                                        <span t-field="o.sale_id.ship_date" t-options='{"format": "MM/dd/yyyy"}'/>
+                                    </t>
+                                    <t t-else="">
+                                        <div style="height: 20px;"></div> <!-- Adjust the height as needed -->
+                                    </t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <strong>SHIP VIA:</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span t-field="o.sale_id.ship_via"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color: #D3D3D3;">
+                                    <b>RESALE #</b>
+                                </td> <!-- Adjust the width as needed -->
+                            </tr>
+                            <tr>
+                                <td>Need TO ASK</td> <!-- Adjust the width as needed -->
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="article o_report_layout_standard" t-att-data-oe-model="o and o._name"
+                 t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <t t-call="web.address_layout"/>
+                <t t-raw="0"/>
+            </div>
+            <div class="footer o_standard_footer" style="font-size:13px; max-width:1150px;">
+                <hr/>
+                <div style="text-align: left; border:2px solid;">
+                    <table width="100%" style="border-collapse: collapse; text-align:center">
+                        <tr>
+                            <td style="border: 1px solid black; background-color: #D3D3D3;">
+                                <strong>RECEIVED BY - SIGNATURE</strong>
+                            </td>
+                            <td style="border: 1px solid black; background-color: #D3D3D3;">
+                                <strong>RECEIVED BY - PRINTED NAME</strong>
+                            </td>
+                            <td style="border: 1px solid black; background-color: #D3D3D3;">
+                                <strong>DATE RECEIVED</strong>
+                            </td>
+                            <td style="border: 1px solid black; background-color: #D3D3D3;">
+                                <strong></strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid black;">
+                                <div style="height: 50px;"></div>
+                            </td>
+                            <td style="border: 1px solid black;">
+                                <div style="height: 50px;"></div>
+                            </td>
+                            <td style="border: 1px solid black;">
+                                <div style="height: 50px;"></div>
+                            </td>
+                            <td style="border: 1px solid black;">
+                                <div style="height: 50px;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </template>
+
+        <record id="paperformat_landscape" model="report.paperformat">
+            <field name="name">Eoxs Letter Landscape</field>
+            <field name="default" eval="True"/>
+            <field name="format">Letter</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">65</field>
+            <field name="margin_bottom">25</field>
+            <field name="margin_left">10</field>
+            <field name="margin_right">2</field>
+            <field name="header_spacing">60</field>
+        </record>
+
+        <!-- # Reference the paperformat in your report action XML -->
+
+        <report
+                string="Packing List"
+                id="morgan_picking_list_action_report"
+                model="stock.picking"
+                report_type="qweb-pdf"
+                name="m5_sale_order.eoxs_packing_list_slip"
+                file="m5_sale_order.eoxs_packing_list_slip"
+                print_report_name="(object.state in ('draft') and 'PL - %s' % (object.name)) or 'PL - %s' % (object.name)"
+                paperformat="m5_sale_order.paperformat_landscape"
+
+        />
+
+        <template id="eoxs_picking_list_report">
+            <t t-call="m5_sale_order.report_packing_list_header">
+                <div class="page" style="margin-left: -15px; max-width:1150px;">
+                    <table class="table" width="100%" style="font-size:13px;line-height:1;border:1px solid black;">
+                        <thead style="color:black;border:1px solid black;">
+                            <tr style="border:1px solid black;">
+                                <th class="text-center"
+                                    style="width:5%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    Line
+                                </th>
+                                <th class="text-center"
+                                    style="width:5%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    Quantity
+                                </th>
+                                <th class="text-center"
+                                    style="width:10%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    OUR TAG #
+                                </th>
+                                <th class="text-center"
+                                    style="width:5%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    HEAT #
+                                </th>
+                                <th class="text-center"
+                                    style="width:5%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    Comment
+                                </th>
+                                <th class="text-center"
+                                    style="width:5%;border:1px solid black;vertical-align:middle; background-color: #D3D3D3;">
+                                    WEIGHT
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="line_number" t-value="1"/>
+                            <t t-foreach="doc.move_line_ids_without_package.mapped('sale_order_line_id')"
+                               t-as="sale_order_line">
+                                <tr>
+                                    <!-- Line Number -->
+                                    <td class="text-center" style="width:5%;border:1px solid black;">
+                                        <span t-esc="line_number"/>
+                                    </td>
+                                    <t t-set="line_number" t-value="line_number + 1"/>
+                                    <!-- Description -->
+                                    <td class="text-center" colspan="5" style="border:1px solid black;">
+                                        <strong>
+                                            <span t-field="sale_order_line.name"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                                <!-- Grouping logic -->
+                                <t t-set="grouped_lines" t-value="{}"/>
+                                <t t-foreach="doc.move_line_ids_without_package.filtered(lambda l: l.sale_order_line_id.id == sale_order_line.id)"
+                                   t-as="line">
+                                    <t t-set="tag" t-value="line.lot_id.name or ''"/>
+                                    <t t-if="tag not in grouped_lines">
+                                        <t t-set="grouped_lines"
+                                           t-value="dict(grouped_lines, **{tag: {'quantity': line.number_of_pcs, 'weight': line.qty_done, 'heat': line.lot_id.heat or '', 'comment': line.control_tag_comment or ''}})"/>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-set="grouped_lines"
+                                           t-value="dict(grouped_lines, **{tag: {'quantity': grouped_lines[tag]['quantity'], 'weight': grouped_lines[tag]['weight'] + line.qty_done, 'heat': grouped_lines[tag]['heat'], 'comment': grouped_lines[tag]['comment']}})"/>
+                                    </t>
+                                </t>
+                                <!-- Display grouped lines -->
+                                <t t-foreach="grouped_lines.items()" t-as="item">
+                                    <t t-set="tag" t-value="item[0]"/>
+                                    <t t-set="data" t-value="item[1]"/>
+                                    <tr>
+                                        <td class="text-center"
+                                            style="width:5%;border:1px solid black;visibility:hidden;">
+                                            <!-- Leave blank to align with above line number -->
+                                        </td>
+                                        <td class="text-center" style="width:5%;border:1px solid black;">
+                                            <span t-esc="data['quantity']"/>
+                                        </td>
+                                        <td class="text-center" style="width:10%;border:1px solid black;">
+                                            <span t-esc="tag"/>
+                                        </td>
+                                        <td class="text-center" style="width:5%;border:1px solid black;">
+                                            <span t-esc="data['heat']"/>
+                                        </td>
+                                        <td class="text-center" style="width:5%;border:1px solid black;">
+                                            <span t-esc="data['comment']"/>
+                                        </td>
+                                        <td class="text-center" style="width:5%;border:1px solid black;">
+                                            <span t-esc="data['weight']"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </template>
+
+
+        <template id="eoxs_packing_list_slip">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="m5_sale_order.eoxs_picking_list_report"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

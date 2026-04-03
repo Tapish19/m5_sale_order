@@ -1,0 +1,31 @@
+<odoo>
+    <!--    <template id="external_layout_inherit_customer_top"-->
+    <!--              inherit_id="web.external_layout_standard">-->
+    <!--        &lt;!&ndash; Move customer address slightly to the right and align with company &ndash;&gt;-->
+    <!--        <xpath expr="//div[@name='company_address']" position="after">-->
+    <!--            <div class="col-6 text-right" name="customer_address_block"-->
+    <!--                 style="position:absolute; top:45x; right:40px; text-align:right; font-size:15px;">-->
+    <!--                <strong t-field="doc.partner_id.name"/>-->
+    <!--                <div t-field="doc.partner_id"-->
+    <!--                     t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>-->
+    <!--                <p t-if="doc.partner_id.vat" class="m-0">-->
+    <!--                    <t t-esc="doc.company_id.country_id.vat_label or 'Tax ID'"/>:-->
+    <!--                    <span t-field="doc.partner_id.vat"/>-->
+    <!--                </p>-->
+    <!--            </div>-->
+    <!--        </xpath>-->
+    <!--    </template>-->
+    <!-- 2) Lower the body for this report -->
+    <template id="pad_page_top_for_sale" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[contains(@class,'page')]" position="attributes">
+            <attribute name="style" add="padding-top:120px;" separator=";"/>
+        </xpath>
+    </template>
+
+    <template id="report_saleorder_document_hide_original_address"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//t[@t-set='address']" position="replace">
+            <t t-set="address"/>
+        </xpath>
+    </template>
+</odoo>

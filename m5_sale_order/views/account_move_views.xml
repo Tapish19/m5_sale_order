@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--inherit account.view_move_form from view and add new field after company_id-->
+
+        <record id="view_move_form_inherit_for_pl" model="ir.ui.view">
+            <field name="name">account.move.form.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_id']" position="after">
+                    <field name="pl" string="Gross Profit" widget="monetary"/>
+                    <field name="pl_percentage" string='Margin' widget="percentage"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!--        inherited  account.view_invoice_tree tree view add new fields after name field-->
+        <record id="view_move_tree_inherit_for_pl" model="ir.ui.view">
+            <field name="name">account.move.tree.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_invoice_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="pl" string="Gross Profit" widget="monetary" optional="hide"/>
+                    <field name="pl_percentage" string='Margin' widget="percentage" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
